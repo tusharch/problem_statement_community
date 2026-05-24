@@ -484,3 +484,63 @@ footer {
   padding: 3rem 1rem;
   color: var(--muted);
 }
+
+.muted { color: var(--muted); }
+.form-wide { max-width: 720px; margin-left: 0; }
+.form-section { margin: 1.5rem 0 0.75rem; font-size: 0.95rem; color: var(--accent); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+
+.profile-header { display: flex; gap: 1.25rem; align-items: center; }
+.avatar {
+  width: 72px; height: 72px; border-radius: 50%; object-fit: cover;
+  border: 2px solid var(--border);
+}
+.avatar-placeholder {
+  display: flex; align-items: center; justify-content: center;
+  background: var(--surface-2); font-size: 1.5rem; font-weight: 700;
+}
+
+.tab-bar, .tabs { display: flex; gap: 0.5rem; margin: 1rem 0; flex-wrap: wrap; }
+.tab-bar a, .tabs a {
+  padding: 0.5rem 1rem; border-radius: var(--radius);
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--muted); text-decoration: none;
+}
+.tab-bar a.active, .tabs a.active { border-color: var(--accent); color: var(--accent); }
+.tab-panel { margin-bottom: 2rem; }
+
+.people-grid { display: grid; gap: 0.75rem; }
+.person-card {
+  display: block; padding: 1rem; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  text-decoration: none; color: var(--text);
+}
+.person-card:hover { border-color: var(--accent); text-decoration: none; }
+
+.reaction-bar { display: flex; gap: 0.5rem; margin: 1rem 0; }
+.inline-form { display: inline; }
+.inline-form button.active { border-color: var(--accent); color: var(--accent); }
+
+.comment-card {
+  background: var(--surface); border-left: 3px solid var(--accent);
+  padding: 1rem; margin-bottom: 0.75rem; border-radius: 0 var(--radius) var(--radius) 0;
+}
+.connect-box { margin: 1.5rem 0; padding: 1rem; background: var(--surface); border-radius: var(--radius); }
+.attachments { margin: 1rem 0; }
+.attachments a { margin-right: 1rem; }
+
+.chat-thread { max-height: 400px; overflow-y: auto; margin-bottom: 1rem; }
+.chat-bubble {
+  max-width: 75%; padding: 0.75rem 1rem; margin-bottom: 0.5rem;
+  border-radius: var(--radius); background: var(--surface);
+}
+.chat-bubble.mine { margin-left: auto; border: 1px solid var(--accent-dim); }
+.chat-bubble.theirs { margin-right: auto; }
+
+.feature-list { list-style: none; margin: 2rem 0; }
+.feature-list li {
+  padding: 0.5rem 0 0.5rem 1.5rem; position: relative; color: var(--muted);
+}
+.feature-list li::before { content: "→"; position: absolute; left: 0; color: var(--accent); }
+.price-card .price span { font-size: 1rem; color: var(--muted); }

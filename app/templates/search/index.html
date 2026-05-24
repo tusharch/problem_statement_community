@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Search</h1></div>
+
+<div class="tab-bar">
+  <a href="{{ url_for('search.search', tab='problems') }}" class="{% if tab != 'people' %}active{% endif %}">Projects</a>
+  <a href="{{ url_for('search.search', tab='people') }}" class="{% if tab == 'people' %}active{% endif %}">People</a>
+</div>
+
+{% if tab == 'people' %}
+<form method="get" class="filter-bar">
+  <input type="hidden" name="tab" value="people">
+  <div class="form-group">{{ people_form.q.label }}{{ people_form.q }}</div>
+  <div class="form-group">{{ people_form.domain.label }}{{ people_form.domain }}</div>
+  <div class="form-group">{{ people_form.technical.label }}{{ people_form.technical }}</div>
+  {{ people_form.submit(class="btn btn-secondary") }}
+</form>
+<div class="people-grid">
+  {% for person in people %}
+  <a href="{{ url_for('auth.user_profile', username=person.username) }}" class="person-card">
+    <strong>{{ person.full_name }}</strong>
+    <span class="muted">{{ person.technical_label }}{% if person.domain %} · {{ person.domain }}{% endif %}</span>
+  </a>
+  {% else %}<p class="empty-state">No people found.</p>{% endfor %}
+</div>
+{% else %}
+<form method="get" class="filter-bar">
+  <input type="hidden" name="tab" value="problems">
+  <div class="form-group">{{ problem_form.q.label }}{{ problem_form.q }}</div>
+  <div class="form-group">{{ problem_form.tag.label }}{{ problem_form.tag }}</div>
+  <div class="form-group">{{ problem_form.domain.label }}{{ problem_form.domain }}</div>
+  <div class="form-group">{{ problem_form.sort.label }}{{ problem_form.sort }}</div>
+  {{ problem_form.submit(class="btn btn-secondary") }}
+</form>
+{% if current_user.is_authenticated and current_user.is_subscriber %}
+<p><a href="{{ url_for('problems.new_problem') }}" class="btn btn-primary btn-sm">+ Post problem</a></p>
+{% endif %}
+{% for problem in problems %}{% include "problems/_card.html" %}{% else %}<p class="empty-state">No problems found.</p>{% endfor %}
+{% endif %}
+{% endblock %}

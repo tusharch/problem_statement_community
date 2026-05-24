@@ -1,20 +1,15 @@
 {% extends "base.html" %}
 {% block title %}Post problem{% endblock %}
 {% block content %}
-<div class="page-header">
-  <h1>Post a problem statement</h1>
-  <p style="color: var(--muted); margin-top: 0.5rem;">Describe the pain, not your solution. Specific beats clever.</p>
-</div>
-
-<form method="post" class="form-card" style="max-width: 640px; margin-left: 0;">
+<div class="page-header"><h1>Post a problem</h1></div>
+<form method="post" enctype="multipart/form-data" class="form-card form-wide">
   {{ form.hidden_tag() }}
-  {% for field in [form.title, form.summary, form.body, form.who_has_it, form.pain_level, form.tags] %}
-    <div class="form-group">
-      {{ field.label }}
-      {{ field }}
-      {% if field.description %}<p class="hint">{{ field.description }}</p>{% endif %}
-      {% for error in field.errors %}<ul class="form-errors"><li>{{ error }}</li></ul>{% endfor %}
-    </div>
+  {% for field in [form.title, form.domain, form.body, form.pain_level, form.tags, form.attachments] %}
+  <div class="form-group">
+    {{ field.label }}{{ field }}
+    {% if field.description %}<p class="hint">{{ field.description }}</p>{% endif %}
+    {% for e in field.errors %}<ul class="form-errors"><li>{{ e }}</li></ul>{% endfor %}
+  </div>
   {% endfor %}
   {{ form.submit(class="btn btn-primary") }}
 </form>

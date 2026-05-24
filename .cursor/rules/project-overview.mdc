@@ -1,34 +1,25 @@
 ---
-description: ProblemForge product context and project conventions
+description: Foundry product context and stack
 alwaysApply: true
 ---
 
-# ProblemForge
+# Foundry
 
-Subscription community for **problem statements** (not solution pitches). Members post pains, give structured critiques, and request collaboration.
+Problem-first startup community. **FastAPI** backend + **React/Vite** frontend.
 
-## Stack
+## Run
 
-- Python 3, Flask, Flask-Login, Flask-SQLAlchemy, Flask-WTF
-- SQLite locally (`DATABASE_URL` in `.env`)
-- Jinja2 templates + static CSS (no React/build step)
+- Backend: `./run_backend.sh` → http://127.0.0.1:8000
+- Frontend: `cd frontend && npm run dev` → http://127.0.0.1:5173
 
-## Dev server
+## Rules
 
-- Run: `python run.py` → http://127.0.0.1:8080
-- Port 8080 (not 5000 — macOS AirPlay uses 5000)
-- Seed demo data: `python seed.py`
+- Brand: **Foundry** (not ProblemForge)
+- Free signup — no Paddle/billing
+- Problems/people browse requires authentication
+- LinkedIn URL, location, industry, technical/non-technical are required on signup
+- Theme: black + gold/yellow (`frontend/src/index.css`)
 
-## Key concepts
+## Legacy
 
-- **Problem**: title, summary, body, who_has_it, pain_level (1–10), tags, status
-- **Critique**: strength, weakness, suggestion (structured feedback)
-- **Collaboration**: request → author accepts/declines
-- **Subscription**: free = browse + 3 critiques; Pro = post, collaborate, unlimited critiques
-
-## Conventions
-
-- Keep changes minimal and focused
-- Match existing blueprint/route patterns in `app/routes/`
-- Use `CSRFProtect` + `form.hidden_tag()` or `csrf_token()` for POST forms
-- Never commit `.env`, `venv/`, or `*.db`
+Do not extend `app/` Flask code — use `backend/app/` and `frontend/src/`.

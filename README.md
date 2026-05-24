@@ -1,59 +1,61 @@
-# ProblemForge
+# Foundry
 
-A subscription-based community for **problem statements** — not solution pitches. Members post real pains, get structured critiques (strengths / weaknesses / suggestions), and find collaborators.
+Problem-first startup community — **FastAPI** backend + **React** client.
 
-Built with **Python**, **Flask**, and **SQLite**.
+## Stack
 
-## Features
-
-- **Problem statements** — title, summary, full description, ICP, pain level (1–10), tags, status
-- **Structured critiques** — forces thoughtful feedback instead of drive-by comments
-- **Collaboration** — request to collaborate; authors accept or decline
-- **Subscription gating** — free users browse + 3 critiques; Pro subscribers post, collaborate, and critique unlimited
-- **Demo billing** — one-click subscribe (replace with Stripe for production)
+- **Backend:** FastAPI, SQLAlchemy, JWT auth
+- **Frontend:** React, Vite, React Router
+- **DB:** SQLite (`foundry.db`)
 
 ## Quick start
+
+### 1. Backend
 
 ```bash
 cd problem_statement_community
 python3 -m venv venv
-source venv/bin/activate   # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env       # optional: set SECRET_KEY
-python seed.py             # demo users & sample problems
-python run.py
+source venv/bin/activate
+pip install -r backend/requirements.txt
+cd backend && PYTHONPATH=. python seed.py && cd ..
+./run_backend.sh
 ```
 
-Open **http://127.0.0.1:8080** (not port 5000 — on Mac, port 5000 is often used by AirPlay and shows a 403 error).
+API: http://127.0.0.1:8000
 
-### Demo accounts
+### 2. Frontend
 
-| User  | Password     | Role        |
-|-------|--------------|-------------|
-| alice | password123  | Subscriber  |
-| bob   | password123  | Subscriber  |
-| carol | password123  | Free (3 critiques) |
-
-## Project structure
-
-```
-app/
-  models.py      # User, Problem, Critique, Collaboration
-  forms.py       # WTForms
-  routes/        # auth, problems, billing, main
-  templates/     # Jinja2 UI
-  static/css/    # Styles
-run.py           # Dev server
-seed.py          # Sample data
+```bash
+cd frontend
+npm install
+npm run dev
 ```
 
-## Production notes
+App: http://127.0.0.1:5173
 
-1. Set a strong `SECRET_KEY` in `.env`
-2. Replace demo subscribe in `app/routes/billing.py` with [Stripe Checkout](https://stripe.com/docs/checkout)
-3. Use PostgreSQL: `DATABASE_URL=postgresql://...`
-4. Deploy with gunicorn: `gunicorn -w 4 'run:app'`
+### Demo users
 
-## License
+| User  | Password     |
+|-------|--------------|
+| alice | password123  |
+| bob   | password123  |
 
-MIT
+## Features
+
+- Sign up with LinkedIn (required), location, industry, technical/non-technical, resume or experience+education, optional photo
+- **Free** — no payment / Paddle
+- Browse **projects** and **people** only when signed in
+- Home (signed in): recent + most liked only
+- Comments, likes/dislikes, connections, inbox DMs
+
+## Env (optional)
+
+Copy `.env.example` to `.env` in project root:
+
+```
+SECRET_KEY=your-secret
+```
+
+## Legacy
+
+The old Flask app in `app/` is deprecated. Use `backend/` + `frontend/` instead.

@@ -1,18 +1,31 @@
 {% extends "base.html" %}
-{% block title %}{{ profile_user.username }}{% endblock %}
+{% block title %}{{ profile_user.full_name }}{% endblock %}
 {% block content %}
-<div class="page-header">
-  <h1>{{ profile_user.username }}</h1>
-  {% if profile_user.is_subscriber %}<span class="badge-pro">PRO</span>{% endif %}
-  {% if profile_user.bio %}
-    <p style="color: var(--muted); margin-top: 0.75rem;">{{ profile_user.bio }}</p>
-  {% endif %}
+<div class="page-header profile-header">
+  {% if photo_url %}<img src="{{ photo_url }}" alt="" class="avatar">{% else %}<div class="avatar avatar-placeholder">{{ profile_user.first_name[0] }}</div>{% endif %}
+  <div>
+    <h1>{{ profile_user.full_name }}</h1>
+    <p class="muted">@{{ profile_user.username }} · {{ profile_user.technical_label }}{% if profile_user.domain %} · {{ profile_user.domain }}{% endif %}</p>
+    {% if profile_user.location %}<p class="muted">{{ profile_user.location }}</p>{% endif %}
+    {% if profile_user.bio %}<p>{{ profile_user.bio }}</p>{% endif %}
+    {% if profile_user.linkedin_url %}<p><a href="{{ profile_user.linkedin_url }}" target="_blank" rel="noopener">LinkedIn</a></p>{% endif %}
+  </div>
 </div>
 
-<h2 class="section-title">Problem statements</h2>
-{% for problem in problems %}
-  {% include "problems/_card.html" %}
-{% else %}
-  <p class="empty-state">No public problem statements yet.</p>
-{% endfor %}
+{% if current_user.is_authenticated and current_user.id != profile_user.id %}
+  {% if connection %}
+    <p class="flash flash-info">Connection: <strong>{{ connection.status }}</strong></p>
+    {% if connection.status == 'accepted' %}
+      <a href="{{ url_for('inbox.thread', username=profile_user.username) }}" class="btn btn-primary btn-sm">Send message</a>
+    {% endif %}
+  {% else %}
+    <form method="post" action="{{ url_for('auth.connect_user', username=profile_user.username) }}" class="form-card" style="max-width:400px;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-primary">Send connection request</button>
+    </form>
+  {% endif %}
+{% endif %}
+
+<h2 class="section-title">Posts</h2>
+{% for problem in problems %}{% include "problems/_card.html" %}{% else %}<p class="empty-state">No posts yet.</p>{% endfor %}
 {% endblock %}

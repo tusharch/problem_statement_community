@@ -2,49 +2,39 @@
 {% block title %}Pricing{% endblock %}
 {% block content %}
 <div class="page-header">
-  <h1>Join ProblemForge Pro</h1>
-  <p style="color: var(--muted); margin-top: 0.5rem;">
-    A subscription keeps the community focused — no spam, no generic AI slop.
-  </p>
+  <h1>Join the community</h1>
+  <p class="muted">Subscribe to post problems, comment, connect, and DM.</p>
 </div>
-
 <div class="pricing-grid">
   <div class="price-card">
     <h3>Free</h3>
     <p class="price">$0</p>
     <ul>
-      <li>Browse all problem statements</li>
-      <li>Up to 3 structured critiques</li>
-      <li>Read critiques and collaborations</li>
+      <li>Browse problems & people</li>
+      <li>Up to 5 comments</li>
+      <li>Like / dislike</li>
     </ul>
-    {% if not current_user.is_authenticated %}
-      <a href="{{ url_for('auth.register') }}" class="btn btn-secondary">Sign up free</a>
-    {% endif %}
   </div>
-
   <div class="price-card featured">
     <h3>Pro</h3>
-    <p class="price">${{ price }}<span style="font-size: 1rem; color: var(--muted);">/mo</span></p>
+    <p class="price">${{ price }}<span>/mo</span></p>
     <ul>
-      <li>Post unlimited problem statements</li>
-      <li>Unlimited structured critiques</li>
-      <li>Request collaboration on any problem</li>
-      <li>Accept collaborators on your posts</li>
+      <li>Post unlimited problems</li>
+      <li>Unlimited comments</li>
+      <li>Connection requests & inbox DMs</li>
+      <li>File attachments on posts</li>
     </ul>
     {% if current_user.is_authenticated %}
       {% if current_user.is_subscriber %}
-        <span class="badge-pro">You're subscribed</span>
+        <span class="badge-pro">Subscribed</span>
+      {% elif paddle_configured %}
+        <a href="{{ url_for('billing.checkout') }}" class="btn btn-primary">Subscribe with Paddle</a>
       {% else %}
-        <form method="post" action="{{ url_for('billing.subscribe') }}">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button type="submit" class="btn btn-primary">Subscribe now</button>
-        </form>
-        <p class="hint" style="margin-top: 0.75rem; font-size: 0.8rem; color: var(--muted);">
-          Demo mode: no real payment. Wire up Stripe for production.
-        </p>
+        <a href="{{ url_for('billing.checkout') }}" class="btn btn-primary">Subscribe (demo)</a>
+        <p class="hint">Set PADDLE_CHECKOUT_URL or PADDLE_API_KEY + PADDLE_PRICE_ID in .env for live payments.</p>
       {% endif %}
     {% else %}
-      <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Sign up & subscribe</a>
+      <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Sign up first</a>
     {% endif %}
   </div>
 </div>

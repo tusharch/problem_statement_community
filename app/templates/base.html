@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}ProblemForge{% endblock %} — Problem-first startup community</title>
+  <title>{% block title %}ProblemForge{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
@@ -13,27 +13,26 @@
     <div class="container-wide nav-inner">
       <a href="{{ url_for('main.index') }}" class="logo">Problem<span>Forge</span></a>
       <div class="nav-links">
-        <a href="{{ url_for('problems.list_problems') }}">Browse</a>
+        <a href="{{ url_for('main.index') }}">Home</a>
+        <a href="{{ url_for('search.search', tab='problems') }}">Projects</a>
+        <a href="{{ url_for('search.search', tab='people') }}">People</a>
         <a href="{{ url_for('main.about') }}">About</a>
+        <a href="{{ url_for('main.join') }}">Join</a>
         {% if current_user.is_authenticated %}
-          <a href="{{ url_for('problems.my_problems') }}">My workspace</a>
-          {% if current_user.is_subscriber %}
-            <span class="badge-pro">PRO</span>
-          {% else %}
-            <a href="{{ url_for('billing.pricing') }}">Subscribe</a>
-          {% endif %}
+          <a href="{{ url_for('inbox.index') }}">Inbox</a>
+          {% if current_user.is_subscriber %}<span class="badge-pro">PRO</span>
+          {% else %}<a href="{{ url_for('billing.pricing') }}">Pricing</a>{% endif %}
           <a href="{{ url_for('auth.profile') }}">{{ current_user.username }}</a>
           <a href="{{ url_for('auth.logout') }}">Sign out</a>
         {% else %}
           <a href="{{ url_for('auth.login') }}">Sign in</a>
-          <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">Join</a>
+          <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">Sign up</a>
         {% endif %}
       </div>
     </div>
   </nav>
 
-  <main>
-  <div class="container-wide">
+  <main class="container-wide">
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
         <ul class="flash-list">
@@ -44,13 +43,10 @@
       {% endif %}
     {% endwith %}
     {% block content %}{% endblock %}
-  </div>
   </main>
 
   <footer>
-    <div class="container">
-      <p>ProblemForge — validate problems before you build solutions.</p>
-    </div>
+    <div class="container"><p>ProblemForge — validate problems before you build solutions.</p></div>
   </footer>
 </body>
 </html>

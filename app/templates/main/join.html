@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Join the community{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Join ProblemForge</h1>
+  <p>Post real problem statements. Get feedback. Find collaborators. Skip the generic AI idea generators.</p>
+  <div class="hero-actions">
+    {% if current_user.is_authenticated %}
+      {% if current_user.is_subscriber %}
+        <a href="{{ url_for('problems.new_problem') }}" class="btn btn-primary">Post a problem</a>
+      {% else %}
+        <a href="{{ url_for('billing.pricing') }}" class="btn btn-primary">Subscribe — $10/mo</a>
+      {% endif %}
+      <a href="{{ url_for('search.search') }}" class="btn btn-secondary">Explore</a>
+    {% else %}
+      <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Sign up</a>
+      <a href="{{ url_for('auth.login') }}" class="btn btn-secondary">Sign in</a>
+    {% endif %}
+  </div>
+</section>
+<ul class="feature-list">
+  <li>Structured profiles with resume or experience + education</li>
+  <li>Problem posts with domain, pain rating, tags, and attachments</li>
+  <li>Comments, likes/dislikes, and connection requests</li>
+  <li>Search people and projects; inbox DMs with connections</li>
+</ul>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Inbox{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Inbox{% if unread_count %} <span class="badge-pro">{{ unread_count }} new</span>{% endif %}</h1>
+  <p class="muted">DMs with accepted connections only.</p>
+</div>
+{% for p in partners %}
+<a href="{{ url_for('inbox.thread', username=p.username) }}" class="person-card">{{ p.full_name }} <span class="muted">@{{ p.username }}</span></a>
+{% else %}
+<p class="empty-state">No conversations yet. Accept a connection, then message them from their profile.</p>
+{% endfor %}
+{% endblock %}

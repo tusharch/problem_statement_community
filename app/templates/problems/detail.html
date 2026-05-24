@@ -2,124 +2,71 @@
 {% block title %}{{ problem.title[:50] }}{% endblock %}
 {% block content %}
 <article class="problem-detail">
-  <div class="problem-meta" style="margin-bottom: 0.75rem;">
+  <div class="problem-meta">
     <span class="pain-badge">Pain {{ problem.pain_level }}/10</span>
-    <span class="status-{{ problem.status }}">{{ problem.status }}</span>
-    <span>by <a href="{{ url_for('auth.user_profile', username=problem.author.username) }}">{{ problem.author.username }}</a></span>
+    <span class="tag">{{ problem.domain }}</span>
+    <span>by <a href="{{ url_for('auth.user_profile', username=problem.author.username) }}">{{ problem.author.full_name }}</a></span>
     {% for tag in problem.tag_list %}<span class="tag">{{ tag }}</span>{% endfor %}
   </div>
-
   <h1>{{ problem.title }}</h1>
-  <p style="color: var(--muted); margin: 0.5rem 0 1rem;">{{ problem.summary }}</p>
-
-  <p><strong>Who has this problem?</strong> {{ problem.who_has_it }}</p>
-
   <div class="problem-body">{{ problem.body }}</div>
 
-  {% if is_author %}
-  <form method="post" action="{{ url_for('problems.update_status', problem_id=problem.id) }}" style="margin-bottom: 1.5rem;">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <label>Status:
-      <select name="status" onchange="this.form.submit()">
-        {% for s in ['open', 'exploring', 'collaborating', 'closed'] %}
-          <option value="{{ s }}" {% if problem.status == s %}selected{% endif %}>{{ s }}</option>
-        {% endfor %}
-      </select>
-    </label>
-  </form>
+  {% if attachments %}
+  <div class="attachments">
+    <h3>Attachments</h3>
+    {% for a in attachments %}
+      <a href="{{ a.url }}" target="_blank" rel="noopener">{{ a.name }}</a>
+    {% endfor %}
+  </div>
   {% endif %}
+
+  <div class="reaction-bar">
+    <form method="post" action="{{ url_for('problems.react', problem_id=problem.id, value=1) }}" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-secondary btn-sm {% if user_reaction == 1 %}active{% endif %}">👍 {{ problem.like_count() }}</button>
+    </form>
+    <form method="post" action="{{ url_for('problems.react', problem_id=problem.id, value=-1) }}" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-secondary btn-sm {% if user_reaction == -1 %}active{% endif %}">👎 {{ problem.dislike_count() }}</button>
+    </form>
+  </div>
 </article>
 
-<section>
-  <h2 class="section-title">Critiques ({{ critiques|length }})</h2>
-
-  {% for c in critiques %}
-  <div class="critique-card">
-    <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem;">
-      <a href="{{ url_for('auth.user_profile', username=c.author.username) }}">{{ c.author.username }}</a>
-      · {{ c.created_at.strftime('%b %d, %Y') }}
-    </p>
-    <h4>Strengths</h4>
-    <p>{{ c.strength }}</p>
-    <h4 style="margin-top: 0.75rem;">Weaknesses</h4>
-    <p>{{ c.weakness }}</p>
-    {% if c.suggestion %}
-    <h4 style="margin-top: 0.75rem;">Suggestions</h4>
-    <p>{{ c.suggestion }}</p>
+{% if current_user.is_authenticated and not is_author %}
+<section class="connect-box">
+  {% if connection %}
+    <p class="muted">Connection: <strong>{{ connection.status }}</strong></p>
+    {% if connection.status == 'accepted' %}
+      <a href="{{ url_for('inbox.thread', username=problem.author.username) }}" class="btn btn-primary btn-sm">Message author</a>
     {% endif %}
-  </div>
   {% else %}
-  <p class="empty-state">No critiques yet. Be the first to sharpen this problem.</p>
-  {% endfor %}
-
-  {% if can_critique %}
-  <form method="post" action="{{ url_for('problems.add_critique', problem_id=problem.id) }}" class="form-card" style="margin-top: 1.5rem; max-width: 100%;">
-    {{ critique_form.hidden_tag() }}
-    <h3 style="margin-bottom: 1rem;">Add your critique</h3>
-    {% for field in [critique_form.strength, critique_form.weakness, critique_form.suggestion] %}
-      <div class="form-group">
-        {{ field.label }}
-        {{ field }}
-        {% for error in field.errors %}<ul class="form-errors"><li>{{ error }}</li></ul>{% endfor %}
-      </div>
-    {% endfor %}
-    {{ critique_form.submit(class="btn btn-primary") }}
-  </form>
-  {% elif critique_blocked_reason %}
-  <p class="flash flash-warning" style="margin-top: 1rem;">{{ critique_blocked_reason }}
-    {% if not current_user.is_authenticated %}<a href="{{ url_for('auth.login') }}">Sign in</a>{% else %}<a href="{{ url_for('billing.pricing') }}">Subscribe</a>{% endif %}
-  </p>
+    <form method="post" action="{{ url_for('problems.connect_from_problem', problem_id=problem.id) }}">
+      {{ connect_form.hidden_tag() }}
+      <p class="muted">Connect with {{ problem.author.full_name }} about this problem</p>
+      {{ connect_form.message }}
+      {{ connect_form.submit(class="btn btn-primary btn-sm") }}
+    </form>
   {% endif %}
 </section>
+{% endif %}
 
-<section style="margin-top: 2.5rem;">
-  <h2 class="section-title">Collaboration</h2>
+<section>
+  <h2 class="section-title">Comments ({{ comments|length }})</h2>
+  {% for c in comments %}
+  <div class="comment-card">
+    <p class="muted"><a href="{{ url_for('auth.user_profile', username=c.author.username) }}">{{ c.author.full_name }}</a> · {{ c.created_at.strftime('%b %d, %Y') }}</p>
+    <p>{{ c.body }}</p>
+  </div>
+  {% else %}<p class="empty-state">No comments yet.</p>{% endfor %}
 
-  {% if is_author %}
-    {% for collab in collaborations %}
-    <div class="collab-card">
-      <p><strong><a href="{{ url_for('auth.user_profile', username=collab.user.username) }}">{{ collab.user.username }}</a></strong>
-        — <span class="status-{{ collab.status }}">{{ collab.status }}</span></p>
-      <p>{{ collab.message }}</p>
-      {% if collab.status == 'pending' %}
-      <div class="collab-actions">
-        <form method="post" action="{{ url_for('problems.manage_collaboration', problem_id=problem.id, collab_id=collab.id, action='accept') }}">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button type="submit" class="btn btn-primary btn-sm">Accept</button>
-        </form>
-        <form method="post" action="{{ url_for('problems.manage_collaboration', problem_id=problem.id, collab_id=collab.id, action='decline') }}">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button type="submit" class="btn btn-secondary btn-sm">Decline</button>
-        </form>
-      </div>
-      {% endif %}
-    </div>
-    {% else %}
-    <p class="empty-state">No collaboration requests yet.</p>
-    {% endfor %}
-  {% else %}
-    {% if existing_collab %}
-      <p>Your request is <strong>{{ existing_collab.status }}</strong>.</p>
-      <div class="collab-card"><p>{{ existing_collab.message }}</p></div>
-    {% elif current_user.is_authenticated and current_user.is_subscriber %}
-      <form method="post" action="{{ url_for('problems.request_collaboration', problem_id=problem.id) }}" class="form-card" style="max-width: 100%;">
-        {{ collab_form.hidden_tag() }}
-        <div class="form-group">
-          {{ collab_form.message.label }}
-          {{ collab_form.message }}
-          {% if collab_form.message.description %}<p class="hint">{{ collab_form.message.description }}</p>{% endif %}
-        </div>
-        {{ collab_form.submit(class="btn btn-primary") }}
-      </form>
-    {% else %}
-      <p class="flash flash-info"><a href="{{ url_for('billing.pricing') }}">Subscribe</a> to request collaboration on this problem.</p>
-    {% endif %}
-
-    {% if collaborations %}
-    <p style="margin-top: 1rem; color: var(--muted); font-size: 0.9rem;">
-      {{ problem.collaborator_count() }} accepted collaborator(s)
-    </p>
-    {% endif %}
+  {% if can_comment %}
+  <form method="post" action="{{ url_for('problems.add_comment', problem_id=problem.id) }}" class="form-card">
+    {{ comment_form.hidden_tag() }}
+    <div class="form-group">{{ comment_form.body.label }}{{ comment_form.body }}</div>
+    {{ comment_form.submit(class="btn btn-primary") }}
+  </form>
+  {% elif comment_blocked %}
+  <p class="flash flash-warning">{{ comment_blocked }} <a href="{{ url_for('auth.login') if not current_user.is_authenticated else url_for('billing.pricing') }}">Continue</a></p>
   {% endif %}
 </section>
 {% endblock %}

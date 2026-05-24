@@ -1,7 +1,10 @@
 from flask_wtf import FlaskForm
+from flask_wtf.file import FileAllowed, FileField, MultipleFileField
 from wtforms import (
+    BooleanField,
     IntegerField,
     PasswordField,
+    RadioField,
     SelectField,
     StringField,
     SubmitField,
@@ -14,6 +17,7 @@ from wtforms.validators import (
     Length,
     NumberRange,
     Optional,
+    URL,
     ValidationError,
 )
 
@@ -31,7 +35,47 @@ class RegisterForm(FlaskForm):
     )
     password2 = PasswordField(
         "Confirm password",
-        validators=[DataRequired(), EqualTo("password", message="Passwords must match.")],
+        validators=[DataRequired(), EqualTo("password")],
+    )
+    first_name = StringField("First name", validators=[DataRequired(), Length(max=64)])
+    last_name = StringField("Last name", validators=[DataRequired(), Length(max=64)])
+    linkedin_url = StringField(
+        "LinkedIn URL",
+        validators=[Optional(), URL(), Length(max=255)],
+    )
+    location = StringField("Location", validators=[DataRequired(), Length(max=120)])
+    is_technical = RadioField(
+        "Background",
+        choices=[("yes", "Technical"), ("no", "Non-technical")],
+        validators=[DataRequired()],
+    )
+    domain = StringField(
+        "Primary domain / industry",
+        validators=[DataRequired(), Length(max=120)],
+        description="e.g. Healthcare, Fintech, Logistics",
+    )
+    resume = FileField(
+        "Resume (PDF or Word)",
+        validators=[
+            Optional(),
+            FileAllowed(["pdf", "doc", "docx"], "PDF or Word only."),
+        ],
+    )
+    experience = TextAreaField(
+        "Experience",
+        validators=[Optional(), Length(max=4000)],
+        render_kw={"rows": 4},
+        description="Required if you do not upload a resume.",
+    )
+    education = TextAreaField(
+        "Education",
+        validators=[Optional(), Length(max=2000)],
+        render_kw={"rows": 3},
+        description="Required if you do not upload a resume.",
+    )
+    photo = FileField(
+        "Profile photo (optional)",
+        validators=[Optional(), FileAllowed(["jpg", "jpeg", "png", "gif", "webp"])],
     )
     submit = SubmitField("Create account")
 
@@ -40,8 +84,23 @@ class RegisterForm(FlaskForm):
             raise ValidationError("That username is already taken.")
 
     def validate_email(self, email):
-        if User.query.filter_by(email=email.data).first():
+        if User.query.filter_by(email=email.data.lower()).first():
             raise ValidationError("That email is already registered.")
+
+    def validate(self, extra_validators=None):
+        if not super().validate(extra_validators):
+            return False
+        has_resume = self.resume.data and self.resume.data.filename
+        has_exp_edu = (
+            (self.experience.data or "").strip()
+            and (self.education.data or "").strip()
+        )
+        if not has_resume and not has_exp_edu:
+            msg = "Upload a resume, or provide both experience and education."
+            self.experience.errors.append(msg)
+            self.education.errors.append(msg)
+            return False
+        return True
 
 
 class LoginForm(FlaskForm):
@@ -52,87 +111,113 @@ class LoginForm(FlaskForm):
 
 class ProblemForm(FlaskForm):
     title = StringField(
-        "Problem title",
-        validators=[DataRequired(), Length(min=10, max=140)],
-        description="A clear, specific problem — not a product pitch.",
+        "Title",
+        validators=[DataRequired(), Length(min=10, max=200)],
     )
-    summary = TextAreaField(
-        "One-line summary",
-        validators=[DataRequired(), Length(min=20, max=300)],
-        render_kw={"rows": 2},
+    domain = StringField(
+        "Domain / industry",
+        validators=[DataRequired(), Length(max=120)],
     )
     body = TextAreaField(
-        "Full problem statement",
-        validators=[DataRequired(), Length(min=80, max=8000)],
-        render_kw={"rows": 10},
-        description="Who feels this pain, when, how often, and what they've tried.",
-    )
-    who_has_it = StringField(
-        "Who has this problem?",
-        validators=[DataRequired(), Length(min=5, max=200)],
-        description="Be specific: role, industry, company size, etc.",
+        "Problem description",
+        validators=[DataRequired(), Length(min=80, max=12000)],
+        render_kw={"rows": 12},
     )
     pain_level = IntegerField(
-        "Pain severity (1–10)",
+        "Pain rating (1–10)",
         validators=[DataRequired(), NumberRange(min=1, max=10)],
         default=7,
     )
     tags = StringField(
-        "Tags",
-        validators=[Optional(), Length(max=200)],
-        description="Comma-separated, e.g. b2b, healthcare, logistics",
+        "Tags for search",
+        validators=[Optional(), Length(max=300)],
+        description="Comma-separated",
     )
-    submit = SubmitField("Publish problem statement")
+    attachments = MultipleFileField(
+        "Pictures / attachments (optional)",
+        validators=[
+            Optional(),
+            FileAllowed(["jpg", "jpeg", "png", "gif", "webp", "pdf"]),
+        ],
+    )
+    submit = SubmitField("Publish problem")
 
 
-class CritiqueForm(FlaskForm):
-    strength = TextAreaField(
-        "What's strong about this problem?",
-        validators=[DataRequired(), Length(min=20, max=2000)],
+class CommentForm(FlaskForm):
+    body = TextAreaField(
+        "Comment",
+        validators=[DataRequired(), Length(min=5, max=3000)],
         render_kw={"rows": 3},
     )
-    weakness = TextAreaField(
-        "What's weak or unclear?",
-        validators=[DataRequired(), Length(min=20, max=2000)],
-        render_kw={"rows": 3},
-    )
-    suggestion = TextAreaField(
-        "Suggestions to sharpen it",
-        validators=[Optional(), Length(max=2000)],
-        render_kw={"rows": 3},
-    )
-    submit = SubmitField("Post critique")
+    submit = SubmitField("Post comment")
 
 
-class CollaborateForm(FlaskForm):
+class ConnectionRequestForm(FlaskForm):
     message = TextAreaField(
-        "Why do you want to collaborate?",
-        validators=[DataRequired(), Length(min=30, max=1500)],
-        render_kw={"rows": 4},
-        description="Your background, what you'd bring, and what you're looking for.",
+        "Message (optional)",
+        validators=[Optional(), Length(max=500)],
+        render_kw={"rows": 2},
     )
-    submit = SubmitField("Request to collaborate")
+    submit = SubmitField("Send connection request")
+
+
+class MessageForm(FlaskForm):
+    body = TextAreaField(
+        "Message",
+        validators=[DataRequired(), Length(min=1, max=5000)],
+        render_kw={"rows": 4},
+    )
+    submit = SubmitField("Send")
 
 
 class ProfileForm(FlaskForm):
-    bio = TextAreaField(
-        "Bio",
-        validators=[Optional(), Length(max=280)],
-        render_kw={"rows": 3},
+    first_name = StringField("First name", validators=[DataRequired(), Length(max=64)])
+    last_name = StringField("Last name", validators=[DataRequired(), Length(max=64)])
+    bio = TextAreaField("Bio", validators=[Optional(), Length(max=500)], render_kw={"rows": 3})
+    linkedin_url = StringField("LinkedIn", validators=[Optional(), URL(), Length(max=255)])
+    location = StringField("Location", validators=[Optional(), Length(max=120)])
+    domain = StringField("Domain / industry", validators=[Optional(), Length(max=120)])
+    is_technical = RadioField(
+        "Background",
+        choices=[("yes", "Technical"), ("no", "Non-technical")],
+    )
+    experience = TextAreaField("Experience", validators=[Optional()], render_kw={"rows": 4})
+    education = TextAreaField("Education", validators=[Optional()], render_kw={"rows": 3})
+    photo = FileField(
+        "Update photo",
+        validators=[Optional(), FileAllowed(["jpg", "jpeg", "png", "gif", "webp"])],
     )
     submit = SubmitField("Save profile")
 
 
-class ProblemFilterForm(FlaskForm):
-    q = StringField("Search", validators=[Optional()])
+class ProblemSearchForm(FlaskForm):
+    q = StringField("Keywords", validators=[Optional()])
     tag = StringField("Tag", validators=[Optional()])
+    domain = StringField("Domain", validators=[Optional()])
     sort = SelectField(
-        "Sort by",
+        "Sort",
         choices=[
-            ("newest", "Newest"),
+            ("newest", "Most recent"),
+            ("liked", "Most liked"),
+            ("commented", "Most commented"),
+            ("hot", "Hot"),
             ("pain", "Highest pain"),
-            ("critiques", "Most discussed"),
         ],
         default="newest",
     )
-    submit = SubmitField("Filter")
+    submit = SubmitField("Search")
+
+
+class PeopleSearchForm(FlaskForm):
+    q = StringField("Name", validators=[Optional()])
+    domain = StringField("Domain", validators=[Optional()])
+    technical = SelectField(
+        "Background",
+        choices=[
+            ("", "Any"),
+            ("yes", "Technical"),
+            ("no", "Non-technical"),
+        ],
+        default="",
+    )
+    submit = SubmitField("Search people")

@@ -2,39 +2,23 @@
 {% block title %}Home{% endblock %}
 {% block content %}
 <section class="hero">
-  <h1>Find real problems. Not generic startup pitches.</h1>
-  <p>
-    A paid community for posting problem statements, getting structured critiques,
-    and finding collaborators — without the noise of Reddit or hallucinated AI validators.
-  </p>
+  <h1>Validate problems before you build solutions.</h1>
+  <p>A paid community for problem statements, structured feedback, and real connections.</p>
   <div class="hero-actions">
-    <a href="{{ url_for('problems.list_problems') }}" class="btn btn-primary">Browse problems</a>
-    {% if current_user.is_authenticated and current_user.is_subscriber %}
-      <a href="{{ url_for('problems.new_problem') }}" class="btn btn-secondary">Post a problem</a>
-    {% else %}
-      <a href="{{ url_for('billing.pricing') }}" class="btn btn-secondary">See pricing</a>
-    {% endif %}
+    <a href="{{ url_for('search.search', tab='problems') }}" class="btn btn-primary">Browse problems</a>
+    <a href="{{ url_for('main.join') }}" class="btn btn-secondary">Join the community</a>
   </div>
-
   <div class="stats-row">
-    <div class="stat-card"><strong>{{ stats.problems }}</strong><span>Problems posted</span></div>
-    <div class="stat-card"><strong>{{ stats.critiques }}</strong><span>Critiques</span></div>
+    <div class="stat-card"><strong>{{ stats.problems }}</strong><span>Problems</span></div>
+    <div class="stat-card"><strong>{{ stats.comments }}</strong><span>Comments</span></div>
     <div class="stat-card"><strong>{{ stats.members }}</strong><span>Members</span></div>
     <div class="stat-card"><strong>{{ stats.subscribers }}</strong><span>Subscribers</span></div>
   </div>
 </section>
 
-<h2 class="section-title">Latest problem statements</h2>
-{% for problem in recent %}
-  {% include "problems/_card.html" %}
-{% else %}
-  <p class="empty-state">No problems yet. <a href="{{ url_for('auth.register') }}">Be the first to post</a>.</p>
-{% endfor %}
+<h2 class="section-title">Recent</h2>
+{% for problem in recent %}{% include "problems/_card.html" %}{% endfor %}
 
-{% if top_discussed %}
-<h2 class="section-title">Most discussed</h2>
-{% for problem in top_discussed %}
-  {% include "problems/_card.html" %}
-{% endfor %}
-{% endif %}
+<h2 class="section-title">Most liked</h2>
+{% for problem in top_liked %}{% include "problems/_card.html" %}{% endfor %}
 {% endblock %}
