@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Your profile</h1>
+  <p style="color: var(--muted); margin-top: 0.5rem;">@{{ current_user.username }}</p>
+</div>
+
+<div class="problem-card" style="margin-bottom: 1.5rem;">
+  <p><strong>Email:</strong> {{ current_user.email }}</p>
+  <p style="margin-top: 0.5rem;">
+    <strong>Subscription:</strong>
+    {% if current_user.is_subscriber %}
+      <span class="badge-pro">Active</span>
+      since {{ current_user.subscription_started_at.strftime('%b %d, %Y') if current_user.subscription_started_at else '—' }}
+    {% else %}
+      Free — <a href="{{ url_for('billing.pricing') }}">Upgrade to Pro</a>
+    {% endif %}
+  </p>
+  <p style="margin-top: 0.5rem;"><strong>Critiques posted:</strong> {{ current_user.critique_count() }}</p>
+</div>
+
+<form method="post" class="form-card">
+  {{ form.hidden_tag() }}
+  <div class="form-group">
+    {{ form.bio.label }}
+    {{ form.bio }}
+    {% for error in form.bio.errors %}<ul class="form-errors"><li>{{ error }}</li></ul>{% endfor %}
+  </div>
+  {{ form.submit(class="btn btn-primary") }}
+</form>
+
+{% if current_user.is_subscriber %}
+<form method="post" action="{{ url_for('billing.cancel') }}" style="margin-top: 1rem;">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" class="btn btn-secondary btn-sm">Cancel subscription</button>
+</form>
+{% endif %}
+{% endblock %}

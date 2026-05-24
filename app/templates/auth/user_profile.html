@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ profile_user.username }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>{{ profile_user.username }}</h1>
+  {% if profile_user.is_subscriber %}<span class="badge-pro">PRO</span>{% endif %}
+  {% if profile_user.bio %}
+    <p style="color: var(--muted); margin-top: 0.75rem;">{{ profile_user.bio }}</p>
+  {% endif %}
+</div>
+
+<h2 class="section-title">Problem statements</h2>
+{% for problem in problems %}
+  {% include "problems/_card.html" %}
+{% else %}
+  <p class="empty-state">No public problem statements yet.</p>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,13 @@
+<article class="problem-card">
+  <h3><a href="{{ url_for('problems.detail', problem_id=problem.id) }}">{{ problem.title }}</a></h3>
+  <p>{{ problem.summary }}</p>
+  <div class="problem-meta">
+    <span class="pain-badge">Pain {{ problem.pain_level }}/10</span>
+    <span class="status-{{ problem.status }}">{{ problem.status }}</span>
+    <span>by <a href="{{ url_for('auth.user_profile', username=problem.author.username) }}">{{ problem.author.username }}</a></span>
+    <span>{{ problem.critique_count() }} critiques</span>
+    {% for tag in problem.tag_list %}
+      <span class="tag">{{ tag }}</span>
+    {% endfor %}
+  </div>
+</article>

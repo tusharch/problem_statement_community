@@ -1,0 +1,34 @@
+---
+description: Flask backend patterns for ProblemForge
+globs: app/**/*.py
+alwaysApply: false
+---
+
+# Flask backend
+
+## Structure
+
+- `app/__init__.py` — app factory, blueprint registration
+- `app/models.py` — SQLAlchemy models
+- `app/forms.py` — WTForms
+- `app/routes/` — blueprints (auth, main, problems, billing)
+- `app/extensions.py` — db, csrf, login_manager
+
+## Patterns
+
+- Use `@login_required` for authenticated routes
+- Gate Pro features via `current_user.is_subscriber` (see `_require_subscriber` in problems routes)
+- Flash messages: `flash("message", "success|error|warning|info")`
+- DB: `db.session.add()` → `db.session.commit()`
+
+## Adding features
+
+- New routes → new blueprint or extend existing in `app/routes/`
+- New models → `app/models.py`, then rely on `db.create_all()` in dev
+- New forms → `app/forms.py` with validators
+
+## Avoid
+
+- Don't use port 5000 as default
+- Don't skip CSRF on POST routes
+- Don't store secrets in code — use `.env`

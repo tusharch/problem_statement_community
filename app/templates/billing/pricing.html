@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Pricing{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Join ProblemForge Pro</h1>
+  <p style="color: var(--muted); margin-top: 0.5rem;">
+    A subscription keeps the community focused — no spam, no generic AI slop.
+  </p>
+</div>
+
+<div class="pricing-grid">
+  <div class="price-card">
+    <h3>Free</h3>
+    <p class="price">$0</p>
+    <ul>
+      <li>Browse all problem statements</li>
+      <li>Up to 3 structured critiques</li>
+      <li>Read critiques and collaborations</li>
+    </ul>
+    {% if not current_user.is_authenticated %}
+      <a href="{{ url_for('auth.register') }}" class="btn btn-secondary">Sign up free</a>
+    {% endif %}
+  </div>
+
+  <div class="price-card featured">
+    <h3>Pro</h3>
+    <p class="price">${{ price }}<span style="font-size: 1rem; color: var(--muted);">/mo</span></p>
+    <ul>
+      <li>Post unlimited problem statements</li>
+      <li>Unlimited structured critiques</li>
+      <li>Request collaboration on any problem</li>
+      <li>Accept collaborators on your posts</li>
+    </ul>
+    {% if current_user.is_authenticated %}
+      {% if current_user.is_subscriber %}
+        <span class="badge-pro">You're subscribed</span>
+      {% else %}
+        <form method="post" action="{{ url_for('billing.subscribe') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-primary">Subscribe now</button>
+        </form>
+        <p class="hint" style="margin-top: 0.75rem; font-size: 0.8rem; color: var(--muted);">
+          Demo mode: no real payment. Wire up Stripe for production.
+        </p>
+      {% endif %}
+    {% else %}
+      <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Sign up & subscribe</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

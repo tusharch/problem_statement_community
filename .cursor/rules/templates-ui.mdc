@@ -1,0 +1,24 @@
+---
+description: Jinja2 templates and UI conventions
+globs: app/templates/**/*.html
+alwaysApply: false
+---
+
+# Templates & UI
+
+## Layout
+
+- All pages extend `base.html`
+- Problem cards: include `problems/_card.html`
+- CSS: `app/static/css/style.css` (dark theme, CSS variables)
+
+## Forms
+
+- WTForms: `{{ form.hidden_tag() }}` for CSRF
+- Manual POST forms: `<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">`
+- GET filter forms: `meta={"csrf": False}` on the form class
+
+## UX copy
+
+- Focus on **problems**, not product pitches
+- Critiques must have strengths + weaknesses (structured, not drive-by comments)

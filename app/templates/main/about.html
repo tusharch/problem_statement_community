@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Why ProblemForge?</h1>
+</div>
+<div class="problem-body">
+Generic idea generators spit out "Uber for X." Reddit threads drift into logo advice. Investors want solutions; founders need problem validation first.
+
+ProblemForge is built around one artifact: the problem statement. Who has the pain, how severe it is, what they've tried, and why incumbents fail.
+
+Members pay a subscription to post, critique without limits, and request collaboration. That filters for seriousness and keeps the feed focused.
+
+<strong>How critiques work</strong>
+Every critique has three parts: strengths, weaknesses, and suggestions. No drive-by "just build it" comments.
+
+<strong>How collaboration works</strong>
+Readers request to collaborate with a short pitch. Authors accept or decline. Status tracks whether a problem is open, exploring, collaborating, or closed.
+</div>
+<a href="{{ url_for('billing.pricing') }}" class="btn btn-primary">Join the community</a>
+{% endblock %}
