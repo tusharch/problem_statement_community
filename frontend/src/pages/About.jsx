@@ -5,10 +5,10 @@ export default function About() {
   const { user } = useAuth();
   return (
     <>
-      <h1>About Foundry</h1>
+      <h1>About Deligan</h1>
       <div className="body-block" style={{ marginTop: "1rem" }}>
         <p>
-          Foundry is a community for <strong>problem statements</strong> — not product pitches.
+          Deligan is a community for <strong>problem statements</strong> — not product pitches.
           Post real pains, get comments and reactions, and connect with people who care.
         </p>
         <p style={{ marginTop: "1rem" }}>

@@ -1,9 +1,9 @@
 ---
-description: Foundry product context and stack
+description: Deligan product context and stack
 alwaysApply: true
 ---
 
-# Foundry
+# Deligan
 
 Problem-first startup community. **FastAPI** backend + **React/Vite** frontend.
 
@@ -14,7 +14,7 @@ Problem-first startup community. **FastAPI** backend + **React/Vite** frontend.
 
 ## Rules
 
-- Brand: **Foundry** (not ProblemForge)
+- Brand: **Deligan**
 - Free signup — no Paddle/billing
 - Problems/people browse requires authentication
 - LinkedIn URL, location, industry, technical/non-technical are required on signup

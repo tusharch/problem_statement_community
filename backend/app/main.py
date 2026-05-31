@@ -16,7 +16,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Foundry API", lifespan=lifespan)
+app = FastAPI(title="Deligan API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -39,4 +39,4 @@ app.include_router(inbox.router)
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "name": "Foundry"}
+    return {"status": "ok", "name": "Deligan"}

@@ -1,4 +1,4 @@
-# Foundry
+# Deligan
 
 Problem-first startup community — **FastAPI** backend + **React** client.
 

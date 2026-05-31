@@ -17,21 +17,21 @@ def home(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
         db.query(Problem)
         .options(joinedload(Problem.author), joinedload(Problem.attachments))
         .order_by(Problem.created_at.desc())
-        .limit(6)
+        .limit(2)
         .all()
     )
     all_recent = (
         db.query(Problem)
         .options(joinedload(Problem.author), joinedload(Problem.attachments))
         .order_by(Problem.created_at.desc())
-        .limit(40)
+        .limit(20)
         .all()
     )
     top = sorted(
         all_recent,
         key=lambda p: problem_out(db, p, user).like_count,
         reverse=True,
-    )[:4]
+    )[:2]
     return HomeOut(
         recent=[problem_out(db, p, user) for p in recent_q],
         top_liked=[problem_out(db, p, user) for p in top],

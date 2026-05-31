@@ -3,10 +3,12 @@ import { Link } from "react-router-dom";
 export default function Landing() {
   return (
     <section className="hero">
-      <h1>Validate problems before you build solutions.</h1>
+      <h1>The Home of Unsolved Problems</h1>
       <p>
-        Foundry is a community for problem statements, honest feedback, and
-        meaningful connections — not generic pitch decks.
+        Most startup communities start with ideas. We start with problems and use cases.
+        Create a profile with your background, discover important real-world problems,
+        validate them with a community, and connect with founders capable of building
+        solutions.
       </p>
       <div className="hero-actions">
         <Link to="/register" className="btn btn-primary">

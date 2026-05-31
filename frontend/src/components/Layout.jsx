@@ -9,7 +9,7 @@ export default function Layout() {
       <nav className="nav">
         <div className="container nav-inner">
           <Link to="/" className="logo">
-            Found<em>ry</em>
+            Del<em>igan</em>
           </Link>
           <div className="nav-links">
             {user ? (
@@ -39,7 +39,7 @@ export default function Layout() {
         <Outlet />
       </div>
       <footer>
-        <div className="container">Foundry — validate problems before you build.</div>
+        <div className="container">Deligan — validate problems before you build.</div>
       </footer>
     </>
   );

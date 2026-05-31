@@ -20,8 +20,16 @@ export default function Home() {
   return (
     <>
       <section className="hero">
-        <h1>Welcome back, {user.first_name}.</h1>
-        <p>Explore problems or post one the community can sharpen.</p>
+        <p className="hint" style={{ marginBottom: "0.5rem" }}>
+          Welcome back, {user.first_name}.
+        </p>
+        <h1>The Home of Unsolved Problems</h1>
+        <p>
+          Most startup communities start with ideas. We start with problems and use cases.
+          Create a profile with your background, discover important real-world problems,
+          validate them with a community, and connect with founders capable of building
+          solutions.
+        </p>
         <div className="hero-actions">
           <Link to="/search" className="btn btn-primary">
             Browse projects
