@@ -14,7 +14,7 @@ Problem-first startup community. **FastAPI** backend + **React/Vite** frontend.
 
 ## Rules
 
-- Brand: **Deligan**
+- Brand: **Deligan** — logo at `frontend/public/deligan-logo.png`, use `<Logo />` component
 - Free signup — no Paddle/billing
 - Problems/people browse requires authentication
 - LinkedIn URL, location, industry, technical/non-technical are required on signup

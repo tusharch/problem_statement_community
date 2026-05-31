@@ -1,5 +1,6 @@
 import { Link, Outlet } from "react-router-dom";
 import { useAuth } from "../auth";
+import Logo from "./Logo";
 
 export default function Layout() {
   const { user, logout } = useAuth();
@@ -8,9 +9,7 @@ export default function Layout() {
     <>
       <nav className="nav">
         <div className="container nav-inner">
-          <Link to="/" className="logo">
-            Del<em>igan</em>
-          </Link>
+          <Logo variant="nav" />
           <div className="nav-links">
             {user ? (
               <>
@@ -39,7 +38,9 @@ export default function Layout() {
         <Outlet />
       </div>
       <footer>
-        <div className="container">Deligan — validate problems before you build.</div>
+        <div className="container footer-inner">
+          <Logo variant="footer" />
+        </div>
       </footer>
     </>
   );

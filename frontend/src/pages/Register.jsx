@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
 import FileUpload from "../components/FileUpload";
 import TechSelect from "../components/TechSelect";
+import Logo from "../components/Logo";
 
 export default function Register() {
   const { register } = useAuth();
@@ -29,7 +30,8 @@ export default function Register() {
 
   return (
     <>
-      <h1 style={{ marginBottom: "0.5rem" }}>Sign up</h1>
+      <Logo variant="auth" />
+      <h1 style={{ marginBottom: "0.5rem", textAlign: "center" }}>Sign up</h1>
       <p className="hint" style={{ marginBottom: "1.5rem" }}>
         Free to join. All fields marked * are required.
       </p>

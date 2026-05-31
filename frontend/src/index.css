@@ -37,11 +37,23 @@ a:hover { text-decoration: underline; }
   display: flex; align-items: center; justify-content: space-between;
   padding: 1rem 0; gap: 1rem; flex-wrap: wrap;
 }
-.logo {
-  font-size: 1.35rem; font-weight: 700; color: var(--text);
-  text-decoration: none; letter-spacing: -0.03em;
+.logo-link {
+  display: flex; align-items: center; text-decoration: none;
 }
-.logo em { color: var(--gold-bright); font-style: normal; }
+.logo-link:hover { text-decoration: none; opacity: 0.92; }
+.logo-img {
+  display: block; height: auto; width: auto; object-fit: contain;
+}
+.logo-img--nav { height: 40px; max-width: 160px; }
+.logo-img--footer { height: 32px; max-width: 140px; }
+.logo-img--auth { height: 72px; max-width: 220px; margin: 0 auto; }
+.logo-wrap--footer {
+  display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+  text-align: center;
+}
+.logo-wrap--auth { margin-bottom: 1.5rem; text-align: center; }
+.logo-tagline { font-size: 0.85rem; color: var(--muted); }
+.footer-inner { display: flex; justify-content: center; padding: 0.5rem 0; }
 .nav-links { display: flex; gap: 1.25rem; align-items: center; flex-wrap: wrap; }
 .nav-links a { color: var(--muted); font-size: 0.9rem; text-decoration: none; font-weight: 500; }
 .nav-links a:hover { color: var(--gold-bright); text-decoration: none; }

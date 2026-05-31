@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../auth";
+import Logo from "../components/Logo";
 
 export default function Login() {
   const { login, user } = useAuth();
@@ -27,7 +28,8 @@ export default function Login() {
 
   return (
     <>
-      <h1 style={{ marginBottom: "1rem" }}>Sign in</h1>
+      <Logo variant="auth" />
+      <h1 style={{ marginBottom: "1rem", textAlign: "center" }}>Sign in</h1>
       <form className="form-card" onSubmit={submit}>
         {err && <p className="error">{err}</p>}
         <div className="form-group">

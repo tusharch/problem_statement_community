@@ -1,11 +1,15 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth";
+import Logo from "../components/Logo";
 
 export default function About() {
   const { user } = useAuth();
   return (
     <>
-      <h1>About Deligan</h1>
+      <div style={{ marginBottom: "1.5rem" }}>
+        <Logo variant="auth" />
+      </div>
+      <h1 style={{ textAlign: "center" }}>About Deligan</h1>
       <div className="body-block" style={{ marginTop: "1rem" }}>
         <p>
           Deligan is a community for <strong>problem statements</strong> — not product pitches.

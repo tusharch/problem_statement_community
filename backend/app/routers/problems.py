@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from sqlalchemy.orm import Session, joinedload
 
 from app.database import get_db
-from app.deps import get_current_user
+from app.deps import get_current_user, get_optional_user
 from app.models import Comment, Connection, Problem, ProblemAttachment, ProblemReaction, User
 from app.schemas import CommentIn, CommentOut, HomeOut, ProblemOut
 from app.services import get_connection, problem_out, user_public
@@ -12,7 +12,7 @@ router = APIRouter(prefix="/api/problems", tags=["problems"])
 
 
 @router.get("/home", response_model=HomeOut)
-def home(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+def home(db: Session = Depends(get_db), user: User | None = Depends(get_optional_user)):
     recent_q = (
         db.query(Problem)
         .options(joinedload(Problem.author), joinedload(Problem.attachments))
