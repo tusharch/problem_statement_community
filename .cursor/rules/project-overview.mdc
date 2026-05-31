@@ -18,7 +18,7 @@ Problem-first startup community. **FastAPI** backend + **React/Vite** frontend.
 - Free signup — no Paddle/billing
 - Problems/people browse requires authentication
 - LinkedIn URL, location, industry, technical/non-technical are required on signup
-- Theme: black + gold/yellow (`frontend/src/index.css`)
+- Theme: black + gold `#C5A04A` (`frontend/src/index.css`) — matches logo
 
 ## Legacy
 
