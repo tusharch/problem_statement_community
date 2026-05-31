@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useAuth } from "../auth";
 import { api } from "../api";
+import ThumbUpIcon from "../components/ThumbUpIcon";
 
 export default function ProblemDetail() {
   const { id } = useParams();
@@ -61,10 +62,11 @@ export default function ProblemDetail() {
       <div className="reaction-bar">
         <button
           type="button"
-          className={`btn btn-secondary btn-sm ${problem.user_reaction === 1 ? "active" : ""}`}
+          className={`btn btn-secondary btn-sm reaction-btn reaction-btn--like ${problem.user_reaction === 1 ? "active" : ""}`}
           onClick={() => react(1)}
         >
-          👍 {problem.like_count}
+          <ThumbUpIcon size={18} className="icon-like" />
+          {problem.like_count}
         </button>
         <button
           type="button"

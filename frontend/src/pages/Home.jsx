@@ -15,8 +15,8 @@ export default function Home() {
   if (loading) return <p className="empty">Loading…</p>;
 
   return (
-    <>
-      <section className="hero">
+    <div className="home-page">
+      <section className="hero hero--home">
         {user && (
           <p className="hint" style={{ marginBottom: "0.5rem" }}>
             Welcome back, {user.first_name}.
@@ -41,11 +41,11 @@ export default function Home() {
             </>
           ) : (
             <>
-              <Link to="/register" className="btn btn-primary">
-                Sign up free
-              </Link>
               <Link to="/login" className="btn btn-secondary">
                 Sign in
+              </Link>
+              <Link to="/register" className="btn btn-primary">
+                Sign up
               </Link>
             </>
           )}
@@ -53,22 +53,34 @@ export default function Home() {
       </section>
 
       {data && (
-        <>
-          <h2 className="section-title">Recent</h2>
-          {data.recent.length > 0 ? (
-            data.recent.map((p) => <ProblemCard key={p.id} problem={p} />)
-          ) : (
-            <p className="empty">No problems posted yet.</p>
-          )}
-          <h2 className="section-title">Most liked</h2>
-          {data.top_liked.length > 0 ? (
-            data.top_liked.map((p) => <ProblemCard key={p.id} problem={p} />)
-          ) : (
-            <p className="empty">No likes yet.</p>
-          )}
-        </>
+        <div className="home-feed">
+          <section className="home-feed__section">
+            <h2 className="section-title">Recent</h2>
+            {data.recent.length > 0 ? (
+              <div className="home-feed__grid">
+                {data.recent.map((p) => (
+                  <ProblemCard key={p.id} problem={p} />
+                ))}
+              </div>
+            ) : (
+              <p className="empty">No problems posted yet.</p>
+            )}
+          </section>
+          <section className="home-feed__section">
+            <h2 className="section-title">Most liked</h2>
+            {data.top_liked.length > 0 ? (
+              <div className="home-feed__grid">
+                {data.top_liked.map((p) => (
+                  <ProblemCard key={p.id} problem={p} />
+                ))}
+              </div>
+            ) : (
+              <p className="empty">No likes yet.</p>
+            )}
+          </section>
+        </div>
       )}
       {!data && !loading && <p className="empty">Loading problems…</p>}
-    </>
+    </div>
   );
 }

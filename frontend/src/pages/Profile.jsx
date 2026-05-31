@@ -36,9 +36,11 @@ export default function Profile() {
             @{user.username} · {user.technical_label} · {user.industry}
           </p>
           <p className="meta">{user.location}</p>
-          <a href={user.linkedin_url} target="_blank" rel="noreferrer">
-            LinkedIn
-          </a>
+          {user.linkedin_url && (
+            <a href={user.linkedin_url} target="_blank" rel="noreferrer">
+              LinkedIn
+            </a>
+          )}
         </div>
       </div>
       <div className="tab-bar">

@@ -15,7 +15,7 @@ class UserOut(BaseModel):
     first_name: str
     last_name: str
     full_name: str
-    linkedin_url: str
+    linkedin_url: str = ""
     location: str
     industry: str
     is_technical: bool
@@ -34,7 +34,7 @@ class UserPublic(BaseModel):
     first_name: str
     last_name: str
     full_name: str
-    linkedin_url: str
+    linkedin_url: str = ""
     location: str
     industry: str
     is_technical: bool

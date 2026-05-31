@@ -19,7 +19,7 @@ async def register(
     password: str = Form(...),
     first_name: str = Form(...),
     last_name: str = Form(...),
-    linkedin_url: str = Form(...),
+    linkedin_url: str = Form(""),
     location: str = Form(...),
     industry: str = Form(...),
     is_technical: str = Form(...),
@@ -31,12 +31,12 @@ async def register(
 ):
     if is_technical not in ("yes", "no"):
         raise HTTPException(400, "Select technical or non-technical")
-    if not linkedin_url.strip():
-        raise HTTPException(400, "LinkedIn URL is required")
     if not location.strip():
         raise HTTPException(400, "Location is required")
     if not industry.strip():
         raise HTTPException(400, "Industry is required")
+
+    linkedin = linkedin_url.strip()
 
     resume_name = await save_file(resume, "resumes", {"pdf", "doc", "docx"})
     has_resume = resume_name is not None
@@ -54,7 +54,7 @@ async def register(
         password_hash=hash_password(password),
         first_name=first_name.strip(),
         last_name=last_name.strip(),
-        linkedin_url=linkedin_url.strip(),
+        linkedin_url=linkedin,
         location=location.strip(),
         industry=industry.strip(),
         is_technical=is_technical == "yes",

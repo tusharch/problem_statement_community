@@ -19,7 +19,7 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(256))
     first_name: Mapped[str] = mapped_column(String(64))
     last_name: Mapped[str] = mapped_column(String(64))
-    linkedin_url: Mapped[str] = mapped_column(String(255))
+    linkedin_url: Mapped[str] = mapped_column(String(255), default="")
     location: Mapped[str] = mapped_column(String(120))
     industry: Mapped[str] = mapped_column(String(120), index=True)
     resume_filename: Mapped[str | None] = mapped_column(String(255), nullable=True)

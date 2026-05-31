@@ -39,9 +39,11 @@ export default function UserProfile() {
           <p className="meta">
             {user.technical_label} · {user.industry} · {user.location}
           </p>
-          <a href={user.linkedin_url} target="_blank" rel="noreferrer">
-            LinkedIn
-          </a>
+          {user.linkedin_url && (
+            <a href={user.linkedin_url} target="_blank" rel="noreferrer">
+              LinkedIn
+            </a>
+          )}
           <button type="button" className="btn btn-secondary btn-sm" style={{ marginTop: "0.75rem" }} onClick={connect}>
             Connect
           </button>

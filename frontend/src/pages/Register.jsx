@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
 import FileUpload from "../components/FileUpload";
 import TechSelect from "../components/TechSelect";
+import LocationInput from "../components/LocationInput";
 import Logo from "../components/Logo";
 
 export default function Register() {
@@ -62,14 +63,11 @@ export default function Register() {
             <label>Last name *</label>
             <input name="last_name" required />
           </div>
-          <div className="form-group">
-            <label>Location *</label>
-            <input name="location" required placeholder="City, Country" />
-          </div>
+          <LocationInput required />
         </div>
         <div className="form-group">
-          <label>LinkedIn URL *</label>
-          <input name="linkedin_url" type="url" required placeholder="https://linkedin.com/in/you" />
+          <label>LinkedIn URL</label>
+          <input name="linkedin_url" type="url" placeholder="https://linkedin.com/in/you (optional)" />
         </div>
         <div className="form-group">
           <label>Industry *</label>
