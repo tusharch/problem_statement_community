@@ -5,33 +5,47 @@ export default function LocationInput({ required = false }) {
   const [suggestions, setSuggestions] = useState([]);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
   const wrapRef = useRef(null);
+  const abortRef = useRef(null);
 
   useEffect(() => {
     const q = query.trim();
     if (q.length < 2) {
+      abortRef.current?.abort();
       setSuggestions([]);
       setOpen(false);
+      setLoading(false);
+      setActiveIndex(-1);
       return;
     }
 
-    const timer = setTimeout(async () => {
-      setLoading(true);
-      try {
-        const res = await fetch(`/api/locations/search?q=${encodeURIComponent(q)}`);
-        if (!res.ok) throw new Error("search failed");
-        const data = await res.json();
-        setSuggestions(data);
-        setOpen(data.length > 0);
-      } catch {
-        setSuggestions([]);
-        setOpen(false);
-      } finally {
-        setLoading(false);
-      }
-    }, 400);
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setLoading(true);
+    setOpen(true);
 
-    return () => clearTimeout(timer);
+    fetch(`/api/locations/search?q=${encodeURIComponent(q)}`, { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error("search failed");
+        return res.json();
+      })
+      .then((data) => {
+        setSuggestions(data);
+        setActiveIndex(data.length ? 0 : -1);
+      })
+      .catch((err) => {
+        if (err.name !== "AbortError") {
+          setSuggestions([]);
+          setActiveIndex(-1);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+
+    return () => controller.abort();
   }, [query]);
 
   useEffect(() => {
@@ -46,37 +60,74 @@ export default function LocationInput({ required = false }) {
 
   const pick = (value) => {
     setQuery(value);
+    setSuggestions([]);
     setOpen(false);
+    setActiveIndex(-1);
   };
+
+  const onKeyDown = (e) => {
+    if (!open || !suggestions.length) return;
+
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActiveIndex((i) => (i + 1) % suggestions.length);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActiveIndex((i) => (i <= 0 ? suggestions.length - 1 : i - 1));
+    } else if (e.key === "Enter" && activeIndex >= 0) {
+      e.preventDefault();
+      pick(suggestions[activeIndex]);
+    } else if (e.key === "Escape") {
+      setOpen(false);
+    }
+  };
+
+  const showList = open && query.trim().length >= 2;
 
   return (
     <div className="form-group location-input" ref={wrapRef}>
       <label>Location {required ? "*" : ""}</label>
-      <input
-        name="location"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        onFocus={() => suggestions.length > 0 && setOpen(true)}
-        required={required}
-        placeholder="Start typing any city in the world…"
-        autoComplete="off"
-        aria-autocomplete="list"
-        aria-expanded={open}
-      />
-      {open && suggestions.length > 0 && (
-        <ul className="location-input__list" role="listbox">
-          {suggestions.map((place) => (
-            <li key={place}>
-              <button type="button" role="option" onClick={() => pick(place)}>
-                {place}
-              </button>
-            </li>
-          ))}
+      <div className="location-input__field">
+        <input
+          name="location"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onFocus={() => query.trim().length >= 2 && setOpen(true)}
+          onKeyDown={onKeyDown}
+          required={required}
+          placeholder="Search city…"
+          autoComplete="off"
+          spellCheck={false}
+          aria-autocomplete="list"
+          aria-expanded={showList}
+          aria-controls="location-suggestions"
+        />
+        {loading && <span className="location-input__spinner" aria-hidden />}
+      </div>
+      {showList && (
+        <ul className="location-input__list" id="location-suggestions" role="listbox">
+          {suggestions.length > 0 ? (
+            suggestions.map((place, index) => (
+              <li key={place} role="option" aria-selected={index === activeIndex}>
+                <button
+                  type="button"
+                  className={index === activeIndex ? "is-active" : ""}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => pick(place)}
+                >
+                  {place}
+                </button>
+              </li>
+            ))
+          ) : (
+            !loading && (
+              <li className="location-input__empty" role="option">
+                No cities found
+              </li>
+            )
+          )}
         </ul>
       )}
-      <p className="hint" style={{ marginTop: "0.35rem" }}>
-        {loading ? "Searching cities…" : "Pick a suggestion or enter your own city and country."}
-      </p>
     </div>
   );
 }
